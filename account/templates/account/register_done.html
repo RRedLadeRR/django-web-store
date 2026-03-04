@@ -1,0 +1,9 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Password Succsesfully changed{% endblock title %}
+
+{% block content %}
+    <h2>Welcome, {{ new_user.first_name }}</h2>
+    <p>Your new account is now active</p>
+    <p>Now you can <a href="{% url "login" %}">Log in</a></p>
+{% endblock content %}

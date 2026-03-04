@@ -1,0 +1,24 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Login{% endblock title %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <h2>Login</h2>
+        {% if form.errors %}
+            <p>Login error. Invalid login or password</p>
+        {% else %}
+            <p>Fill in the fields below to log in</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <input type="submit" value="Login">
+        </form>
+        <p>Dont have an account? Create one now</p>
+        <a href="{% url "register" %}">Register</a>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,86 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if category %}
+    {{ category.name }}
+  {% elif query %}
+    Search results for: "{{ query }}"
+  {% else %}
+    Catalog
+  {% endif %}
+{% endblock  %}
+
+{% block content %}
+  <div class="row">
+
+    <aside class="col-xs-3">
+      <h4>Categories</h4>
+      <nav>
+        <ul>
+          <li>
+            <a href="{% url 'shop:product_list' %}" 
+              {% if category %} class="contrast" {% endif %}>
+              All products
+            </a>
+          </li>
+          {% for c in categories %}
+            <li>
+              <a href="{{ c.get_absolute_url }}"
+                {% if category.slug != c.slug %} class="contrast" {% endif %}>
+                {{ c.name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="col-xs-9">
+      <h4>
+        {% if category %}
+          {{ category.name }}
+        {% else %}
+          Catalog
+        {% endif %}
+      </h4>
+      <h3>
+        {% if query %}
+          Search results for: "{{ query }}"
+        {% endif %}
+      </h3>
+      {% for product in products %}
+        {% if forloop.counter0|divisibleby:"3" %}
+          <div class="grid">
+        {% endif %}
+          <article>
+            <header>
+              <h6>
+                <a href="{{ product.get_absolute_url}}">{{ product.name }}</a>
+              </h6>
+            </header>
+            <a href="{{ product.get_absolute_url}}">
+              <img src="{% if product.image %}
+                          {{ product.image.url }}
+                        {% else %}
+                          {% static 'img/no_image.png' %}
+                        {% endif %}" 
+                   width="100%">
+            </a>
+            <footer>{{ product.price }} $</footer>
+          </article>
+        {% if forloop.last %}
+          {% if additional_cards >= 1 %}<div></div>{% endif %}
+          {% if additional_cards == 2 %}<div></div>{% endif %}
+          </div>
+        {% else %}
+          {% if forloop.counter|divisibleby:"3"%}
+            </div>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+      </div>
+    </div>
+
+  </div>
+{% endblock content %}

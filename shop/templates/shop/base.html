@@ -1,0 +1,114 @@
+{% load i18n %}
+
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flexboxgrid/6.3.1/flexboxgrid.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css" />
+    <title>{% block title %}RedLadeR's book shop{% endblock %}</title>
+  </head>
+  <body>
+    <header class="container-fluid">
+      <nav>
+        <ul>
+          <li><h1><a href="/">RedLadeR's book shop</a></h1></li>
+        </ul>
+        <ul>
+          <li><a href="{% url "shop:product_list" %}">Catalog</a></li>
+          <li>
+            <form method="get">
+              <input type="search" name="search" placeholder="Search">
+            </form>
+          </li>
+          {% if request.user.is_authenticated %}
+            <details class="dropdown">
+              <summary>
+                {{ request.user.first_name|default:request.user.username }}
+              </summary>
+              <ul dir="rtl">
+                <li><a href="{% url "edit" %}">Profile</a></li>
+                {% comment %} <li><a href="#">Settings</a></li> {% endcomment %}
+                {% comment %} <li><a href="#">Security</a></li> {% endcomment %}
+                {% comment %} <li><a href="#">Logout</a></li> {% endcomment %}
+                <form action="{% url "logout" %}" method="post">
+                  {% csrf_token %}
+                  <input type="submit" value="Logout">
+                </form>
+              </ul>
+            </details>
+          {% else %}
+            <li><a href="{% url "login" %}"><i class="iconoir-profile-circle"></i> Login</a></li>
+            /
+            <li><a href="{% url "register" %}"><i class="iconoir-profile-circle"></i> Register</a></li>
+          {% endif %}
+          <li><a href="{% url "cart:cart_detail" %}">
+            {% with total_items=cart|length %}
+              {% if total_items > 0 %}
+                <i class="iconoir-cart"></i>
+                <span><sup>{{ total_items }}</sup></span>
+              {% endif %}
+            {% endwith %}
+          </a></li>
+          {% comment %} language {% endcomment %}
+          {% get_current_language as LANGUAGE_CODE %}
+          {% get_available_languages as LANGUAGES %}
+          {% get_language_info_list for LANGUAGES as languages %}
+          <form action="{% url "set_language" %}" method="post">
+            {% csrf_token %}
+            {% for language in languages %}
+              <button {% if language.code != LANGUAGE_CODE %} class="outline" {% endif %} name="language" value="{{ language.code }}">{{ language.code|upper }}</button>
+            {% endfor %}
+          </form>
+        </ul>
+      </nav>
+    </header>
+    <div class="container" id="messages">
+      {% for message in messages %}
+        <dialog open id="message">
+          <article>
+            <header>
+              <button aria-label="Close" rel="prev" id="close-button"></button>
+              <p>
+                {% if message.tags == "error" %}
+                  ❌ Error
+                {% else %}
+                  ✔ Success
+                {% endif %}
+                <strong>Thank You for Registering!</strong>
+              </p>
+            </header>
+            <p>
+              {{ message|safe }}
+            </p>
+          </article>
+        </dialog>
+      {% endfor %}
+    </div>
+    <main class="container">
+      <section class="row">
+        <div class="col-lg-12">
+          {% block content %}
+            <article class="box">Catalog</article>
+          {% endblock  %}
+        </div>
+        {% comment %} <div class="col-lg-3">
+          <article class="box">Cart</article>
+        </div> {% endcomment %}
+      </section>
+    </main>
+    <footer class="container-fluid">
+      <p align="center">&copy; 2025 RedLadeR's book shop</p>
+    </footer>
+    <script>
+      const dialog = document.getElementById("message");
+      const cancelButton = document.getElementById("close-button");
+      cancelButton.addEventListener("click", () => {
+        dialog.close();
+      });
+    </script>
+  </body>
+</html>
